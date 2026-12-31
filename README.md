@@ -1,6 +1,6 @@
 # Full Net
 
-A 3D fishing and tycoon game that runs in your browser. Net the fish, cook them, feed the crowds and build a landmark. Every run is shuffled.
+A 3D fishing and tycoon game that runs in your browser. Net the fish, cook them, feed the crowds and build a landmark. Each of the five waters is laid out differently, and is the same for every player.
 
 **Play it:** https://obtusecoder.github.io/fullnet/
 
