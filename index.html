@@ -719,7 +719,7 @@ function apply(id,quiet){run.done.push(id);const nm=quiet?0:padM[id];
   if(bi>=0){const c=ZC[rowOf(wr(run.lay.fin))];for(let k=0;k<4;k++)burst(FXX-4+k*3,2,c,k%2?0xffd84a:WH,14,5);if(bi==3){S.finset=S.finset||{};S.finset[run.lay.fin]=1;cnt('fins',Object.keys(S.finset).length,1)}}saveSoon=.4;checkWin()}}
 let pickT=0;
 let saveSoon=0;
-let lastBuy=null;const PAUSE=4,HOLD=1;
+let lastBuy=null;const PAUSE=1,HOLD=1,REACH=3.2;
 function padSync(){const want=padList();for(const id in padM)if(!want.some(p=>p.id==id&&p.cost==padM[id].cost&&p.x==padM[id].x&&p.z==padM[id].z)){scene.remove(padM[id].m);padM[id].m.geometry.dispose();padM[id].m.material.dispose();padM[id].t.dispose();delete padM[id]}
  for(const p of want)if(!padM[p.id]&&!Object.values(padM).some(q=>q.x==p.x&&q.z==p.z)){const o={...p,t:cvT(256,256,()=>{}),pop:0,dw:0,wait:lastBuy&&lastBuy.x==p.x&&lastBuy.z==p.z?PAUSE:0};o.m=decal(o.t,p.x,p.z,2.5);drawPad(o,Math.max(0,o.cost-(run.paid[p.id]||0)),o.cost);padM[p.id]=o}}
 let toastT=0;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=1.8}
@@ -764,15 +764,15 @@ function goalNow(){const cap=netCap(P),c=P.car;
  if(ev&&ev.k=='gull')return[ox(ev.a),oz(ev.a),'Chase the gulls away'];
  let b=null,bl=1e9;for(const id in padM){if(SPARE.some(q=>q[0]==id))continue;const p=padM[id],l=p.cost-(run.paid[id]||0);if(l<bl){bl=l;b=p}}
  if(b&&run.cash>=bl&&(c.n<=0||c.n<capK(c.k)*.4))return[b.x,b.z,'Stand on the pad to buy: '+b.n.toLowerCase()];
- if(P.still>0&&c.n>0&&c.n<capK(c.k)){const a=shOf(c.k);if(a>=0&&c.k!=4&&run.sk[c.k]>0&&hyp(P.x-ox(a),P.z-oz(a))<1.7)return[ox(a),oz(a),'Stand still to load up']}
+ if(P.still>0&&c.n>0&&c.n<capK(c.k)){const a=shOf(c.k);if(a>=0&&c.k!=4&&run.sk[c.k]>0&&hyp(P.x-ox(a),P.z-oz(a))<1.7)return[ox(a),oz(a),'Stand still to load up'];if(c.k==4&&crops.some(q=>q.g>=1&&hyp(q.x-P.x,q.z-P.z)<REACH))return[P.x,P.z,'Stand still to dig']}
  if(c.n>0){if(c.k==4){const i=needIn(1);return i>=0?[-.2,PROC[i].z-1.2,'Tip them into the '+KT[PROC[i].o].n().toLowerCase()]:PROC.some(p=>done(p.g)&&p.k.c)?[-.2,PROC.find(p=>done(p.g)&&p.k.c).z-1.2,'Tip in your crops']:[-5,-1.6,'Sell spare crops at the chopper']}
   if(run.od&&run.od.k==c.k&&mk2()&&!rOpenW('market','a'))return[...mk2(),'Deliver the market order'];
   if(c.k>0)return[8.6,SHOP[shOf(c.k)].cz,'Serve the hungry crowd'];
   const i=needIn();if(i>=0&&done('belt'))return[i>=0?-.2:0,PROC[i].z,'Load the '+KT[PROC[i].o].n().toLowerCase()];return[8.6,-1.5,'Feed the crowd at the counter']}
  if(!done('till'))for(let a=3;a>=0;a--)if(run.till[a]>=(a?50:20)*theme.p||a==0&&run.till[0]>1&&P.z>-6&&run.sk[0]<8)return[SHOP[a].cx,SHOP[a].cash,'Collect your money'];
  for(let a=3;a>0;a--)if(open(SHOP[a].gate)&&run.sk[SHOP[a].k]>8&&(!done(SHOP[a].belt)||ev&&ev.k=='vip'&&ev.a==a))return[3.2,oz(a),'Pick up the food'];
- if(rOpen('oyster')&&!rOpenW('oyster','a')){const q=near1(oys);if(q&&oys.filter(o=>o.g>=1).length>7)return[q.x,q.z,'Open the glowing oysters']}
- if(rOpen('field')&&needIn(1)>=0&&run.ci[needIn(1)]<30&&!rOpenW('field','c')&&crops.filter(c=>c.g>=1).length>6){const q=near1(crops);if(q)return[q.x,q.z,'Dig up the '+theme.crop.toLowerCase()]}
+ if(rOpen('oyster')&&!rOpenW('oyster','a')){const q=near1(oys);if(q&&oys.filter(o=>o.g>=1).length>7)return[q.x,q.z,'Stop by the glowing oysters to open them']}
+ if(rOpen('field')&&needIn(1)>=0&&run.ci[needIn(1)]<30&&!rOpenW('field','c')&&crops.filter(c=>c.g>=1).length>6){const q=near1(crops);if(q)return[q.x,q.z,'Stop among the '+theme.crop.toLowerCase()+' to dig them up']}
  if((run.sk[0]>=8||chopQ>4)&&!done('belt'))return[.6,.4,'Pick up the fish steaks'];
  if(run.sk[0]>30&&needIn()>=0)return[.6,.4,'Take steaks through to the next area'];
  const f=fishT();return[f.x,f.z,'Wade in and scoop up some fish']}
@@ -796,8 +796,8 @@ function step(dt){time+=dt;uT.value=time;
   if(!did&&c.n>0&&c.k==4&&near(-5,1.5,3.4)){c.n--;run.cash+=theme.p;flyTo('tat',P.x,1.8,P.z,{x:-5,y:.5,z:1.5},.3);did=true}
   if(!did&&c.n>0&&(c.k==0||c.k==4))PROC.forEach((p,i)=>{if(did||!done(p.g)||!near(PX,p.z,3.35))return;if(c.k==4){if(p.k.c&&run.ci[i]<240){c.n--;run.ci[i]++;did=true}}else if(run.pi[i]<400){c.n--;run.pi[i]++;did=true;cnt('load')}if(did)flyTo(IT[c.k],P.x,2,P.z,{x:PX+rnd(-.5,.5),y:p.h,z:p.z},.3)})}
  // field
- const gf=1+.5*pk('green');if(rOpen('field')){const gr=dt/(rOpenW('field','b')?7:14)*gf;for(const q of crops){if(q.g<1){q.g+=gr;continue}if(go&&!P.net.length&&hyp(q.x-P.x,q.z-P.z)<1.25&&(c.n<=0||c.k==4)&&c.n<capK(4)&&PROC.some((p,i)=>done(p.g)&&p.k.c&&run.ci[i]<240)){c.k=4;c.n+=3;cnt('carry',c.n,1);pick(q,P)}}}
- if(rOpen('oyster')){const gr=dt/(rOpenW('oyster','b')?9:18)*gf;for(const q of oys){if(q.g<1){q.g+=gr;continue}if(go&&hyp(q.x-P.x,q.z-P.z)<1.3)shuck(q,P)}}
+ const gf=1+.5*pk('green');if(rOpen('field')){const gr=dt/(rOpenW('field','b')?7:14)*gf;for(const q of crops){if(q.g<1){q.g+=gr;continue}if(go&&P.still>=HOLD&&time>(P.gt||0)&&!P.net.length&&hyp(q.x-P.x,q.z-P.z)<REACH&&(c.n<=0||c.k==4)&&c.n<capK(4)&&PROC.some((p,i)=>done(p.g)&&p.k.c&&run.ci[i]<240)){c.k=4;c.n+=3;cnt('carry',c.n,1);P.gt=time+.1;pick(q,P)}}}
+ if(rOpen('oyster')){const gr=dt/(rOpenW('oyster','b')?9:18)*gf;for(const q of oys){if(q.g<1){q.g+=gr;continue}if(go&&P.still>=HOLD&&time>(P.gt||0)&&hyp(q.x-P.x,q.z-P.z)<REACH){P.gt=time+.16;shuck(q,P)}}}
  // tills
  SHOP.forEach((s,a)=>{if(run.till[a]>0&&(done('till')||go&&near(s.cx,s.cash,pk('magnet')?5.4:1.7))){const t=Math.min(run.till[a],Math.max(2*theme.p,run.till[a]*dt*9));run.till[a]-=t;run.cash+=t;if(near(s.cx,s.cash,9))snd('cash');if(fly.length<70&&near(s.cx,s.cash,14))flyTo('cash',s.cx+rnd(-.5,.5),.8,s.cash+rnd(-.5,.5),P,.3)}});
  // pads
