@@ -88,7 +88,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 
  <div class="card tb" hidden><h2>Goals</h2><small>Each one pays pearls at bronze, silver and gold.</small><div id="achs"></div><h2 style="margin-top:14px">Legends caught</h2><div id="legends"></div></div>
  <div class="card tb" hidden><h2>Outfits <span class="n"><i class="pearl"></i><span id="pearls2">0</span></span></h2><div id="fits"></div></div>
  <div class="two"><button id="snd">Sound on</button><button id="gfx">Graphics</button><button id="again">Start this water again</button></div>
- <div class="two"><button id="shareb">Share this game</button></div>
+ <div class="two"><button id="shareb">Share this game</button></div><p class="lead" id="ver" style="font-size:14px">Version: 1 Jan, 16:18</p>
 </div></div>
 <div class="panel n" id="load" hidden style="display:grid;place-items:center;color:#fff;font-size:30px;z-index:5"><span>Setting sail…</span></div>
 <div class="panel" id="pick" hidden><div class="in"><h1 id="ptitle"></h1><div id="pinfo" style="display:grid;gap:8px"></div><div id="pcards"></div><div class="two"><button id="reroll">Swap cards for 2 pearls</button></div></div></div>
@@ -943,14 +943,19 @@ function homeUI(){$('pearls').textContent=$('pearls2').textContent=S.pearls;S.to
  $('shop').innerHTML=UP.map(u=>{const n=up(u[0]),mx=u[4]||5,m=n>=mx,c=(u[5]||UC)[n];return`<div class="row"><div><b>${u[1]}</b> ${n}/${mx}<small>${u[2]}${mx>1?' per level':''}</small></div><button class="buy" data-u="${u[0]}" ${m||S.pearls<c?'disabled':''}>${m?'Max':`<i class="pearl"></i>${c}`}</button></div>`}).join('');
  $('fits').innerHTML=FIT.map((f,i)=>{const own=S.own.includes(i),lg=f[4]=='L',all=S.leg.every(Boolean);return`<div class="row"><span class="sw" style="background:#${new T.Color(f[1]).getHexString()};border-top:13px solid #${new T.Color(f[2]).getHexString()}"></span><div><b>${f[0]}</b>${lg&&!own?'<small>Catch all five legends</small>':''}</div><button class="buy ${S.fit==i?'on':''}" data-f="${i}" ${own||(lg?all:S.pearls>=f[4])?'':'disabled'}>${S.fit==i?'Worn':own?'Wear':lg?all?'Claim':'Locked':`<i class="pearl"></i>${f[4]}`}</button></div>`}).join('');
  $('legends').innerHTML=LV.map((l,i)=>`<div class="row"><div><b>${S.leg[i]?l.legend:'Not caught yet'}</b><small>${l.n}</small></div></div>`).join('')}
-function home(){stopIn();playing=false;save();homeUI();$('home').hidden=false;$('hud').hidden=$('hint').hidden=$('ms').hidden=$('evb').hidden=$('tag').hidden=$('mark').hidden=true;$('win').hidden=$('pick').hidden=true;$('home').scrollTop=0}
+function home(){stopIn();playing=false;save();homeUI();$('home').hidden=false;newer?useUpdate():lookForUpdate();$('hud').hidden=$('hint').hidden=$('ms').hidden=$('evb').hidden=$('tag').hidden=$('mark').hidden=true;$('win').hidden=$('pick').hidden=true;$('home').scrollTop=0}
 function play(){if(!run.seen){run.pend=Math.max(1,run.pend)}if(run.pend>0&&!(pickT>0)){$('win').hidden=true;openPick();return}playing=true;$('home').hidden=$('win').hidden=true;$('hud').hidden=false;if(!AC)try{AC=new(window.AudioContext||webkitAudioContext)()}catch(e){}AC?.resume?.().catch(()=>{});hud();}
 $('play').onclick=play;$('menu').onclick=home;$('tomap').onclick=home;$('stay').onclick=()=>{run.stay=1;play()};$('ms').onclick=()=>{msOpen=!msOpen;msUI()};$('pcards').onclick=e=>{const b=e.target.closest('button');if(b)takeCard(b.dataset.c)};$('reroll').onclick=()=>{if(S.pearls>=2){S.pearls-=2;openPick(true)}};document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('.tb').forEach((x,i)=>x.hidden=i!=+b.dataset.t)};
 const later=f=>{$('load').hidden=false;setTimeout(()=>{try{f()}finally{$('load').hidden=true;last=performance.now()}},60)};
 $('next').onclick=()=>{if(L<4)later(()=>{start(L+1,!!(S.runs[L+1]&&S.runs[L+1].won));save(true);play()});else home()};
 $('snd').onclick=()=>{S.mute=S.mute?0:1;save();homeUI()};
 $('gfx').onclick=()=>{trial=null;capped=false;S.gfx=((S.gfx||0)+1)%3;setQ(S.gfx==2?0:3);save();homeUI()};
-$('shareb').onclick=async()=>{const b=$('shareb'),u=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'Full Net',url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=u}};
+$('shareb').onclick=async()=>{const b=$('shareb'),u=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'Full Net',url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=u}};
+const BUILD="20270101-1618";let newer='',looked=0;
+// ask the site which version is newest; swap to it from the menu, never in the middle of play
+async function lookForUpdate(){if(Date.now()-looked<20000)return;looked=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(/^[0-9]{8}-[0-9]{4}$/.test(v)&&v>BUILD){newer=v;useUpdate()}}catch(e){}}
+async function useUpdate(){if(!newer||playing||!$('pick').hidden||!$('win').hidden)return;if(new URLSearchParams(location.search).get('v')==newer){$('ver').textContent='A new version is being published. Try again in a few minutes.';return}$('ver').textContent='Updating to the new version...';try{save(true);await fetch('./',{cache:'reload'})}catch(e){}location.replace('./?v='+newer)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookForUpdate()});lookForUpdate();
 let ask=0;$('again').onclick=e=>{if(!ask){ask=1;e.target.textContent='Tap again to start over';setTimeout(()=>{ask=0;e.target.textContent='Start this water again'},3000)}else{ask=0;e.target.textContent='Start this water again';$('load').hidden=false;later(()=>{start(L,true);save(true);play()})}};
 $('home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.l){packRun();if(+d.l!=L||run.won)later(()=>{if(+d.l==L)run.stay=0,packRun();start(+d.l);play()});else play()}
