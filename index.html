@@ -719,7 +719,7 @@ function apply(id,quiet){run.done.push(id);const nm=quiet?0:padM[id];
   if(bi>=0){const c=ZC[rowOf(wr(run.lay.fin))];for(let k=0;k<4;k++)burst(FXX-4+k*3,2,c,k%2?0xffd84a:WH,14,5);if(bi==3){S.finset=S.finset||{};S.finset[run.lay.fin]=1;cnt('fins',Object.keys(S.finset).length,1)}}saveSoon=.4;checkWin()}}
 let pickT=0;
 let saveSoon=0;
-let lastBuy=null;const PAUSE=1,HOLD=1,REACH=3.2;
+let lastBuy=null;const PAUSE=1,HOLD=.05,REACH=3.2;
 function padSync(){const want=padList();for(const id in padM)if(!want.some(p=>p.id==id&&p.cost==padM[id].cost&&p.x==padM[id].x&&p.z==padM[id].z)){scene.remove(padM[id].m);padM[id].m.geometry.dispose();padM[id].m.material.dispose();padM[id].t.dispose();delete padM[id]}
  for(const p of want)if(!padM[p.id]&&!Object.values(padM).some(q=>q.x==p.x&&q.z==p.z)){const o={...p,t:cvT(256,256,()=>{}),pop:0,dw:0,wait:lastBuy&&lastBuy.x==p.x&&lastBuy.z==p.z?PAUSE:0};o.m=decal(o.t,p.x,p.z,2.5);drawPad(o,Math.max(0,o.cost-(run.paid[p.id]||0)),o.cost);padM[p.id]=o}}
 let toastT=0;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=1.8}
@@ -787,8 +787,8 @@ function step(dt){time+=dt;uT.value=time;
  move(P,P.vx,P.vz,dt);P.hit-=dt;doNet(P,dt);
  // carrying
  P.ct=(P.ct||0)-dt;const c=P.car,near=(x,z,r)=>hyp(P.x-x,P.z-z)<r;
- // food and upgrades only start once you have stood still on them for a second
- P.still=go&&P.v<.4?(P.still||0)+dt:0;
+ // food and upgrades start the moment you let go of the stick; the blink of a wait ignores quick changes of direction
+ P.still=go&&m<=.12?(P.still||0)+dt:0;
  if(P.ct<=0&&go&&!P.net.length){P.ct=.026;if(c.n<=0)c.k=-1;let did=false;
   for(let a=0;a<4&&!did;a++){const k=SHOP[a].k;if(open(SHOP[a].gate)&&near(ox(a),oz(a),1.7)&&P.still>=HOLD&&(c.k==-1||c.k==k)&&run.sk[k]>0&&c.n<capK(k)){c.k=k;run.sk[k]--;c.n++;cnt('carry',c.n,1);snd('pop');did=true}}
   if(!did&&c.n>0&&run.od&&c.k==run.od.k&&rOpen('market')&&near(FXX,wz('market')+.6,3.9)){c.n--;deliver(P);did=true}
