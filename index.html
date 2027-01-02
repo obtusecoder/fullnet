@@ -92,7 +92,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 
  <div class="card tb" hidden><h2>Goals</h2><small>Each one pays pearls at bronze, silver and gold.</small><div id="achs"></div><h2 style="margin-top:14px">Legends caught</h2><div id="legends"></div></div>
  <div class="card tb" hidden><h2>Outfits <span class="n"><i class="pearl"></i><span id="pearls2">0</span></span></h2><div id="fits"></div></div>
  <div class="two"><button id="snd">Sound on</button><button id="gfx">Graphics</button><button id="again">Start this water again</button></div>
- <div class="two"><button id="shareb">Share this game</button></div><p class="lead" id="ver" style="font-size:14px">Version: 2 Jan, 15:39</p>
+ <div class="two"><button id="shareb">Share this game</button></div><p class="lead" id="ver" style="font-size:14px">Version: 2 Jan, 16:32</p>
 </div></div>
 <div class="panel n" id="load" hidden style="display:grid;place-items:center;color:#fff;font-size:30px;z-index:5"><span>Setting sail…</span></div>
 <div class="panel" id="pick" hidden><div class="in"><h1 id="ptitle"></h1><div id="pinfo" style="display:grid;gap:8px"></div><div id="pcards"></div><div class="two"><button id="reroll">Swap cards for 2 pearls</button></div></div></div>
@@ -687,7 +687,7 @@ function design(l,t,wk){const R0=luck('map',wk?'w'+wk+':':l+'t'+t+':'),spec=pick
 /* the week runs Monday to Monday, the same everywhere */
 const week=()=>Math.floor((Date.now()/864e5+3)/7),weekEnds=()=>((week()+1)*7-3)*864e5,weekBase=(w=week())=>Math.floor(luck('base','w'+w)()*10),WK=10;
 const BI=()=>L==WK?weekBase(run&&run.wk):L,waterName=i=>i==WK?'the weekly water':LV[i].n,tideOf=(l,t)=>({goal:Math.round(LV[l].goal*Math.min(2.2,1+.1*(t-1))/500)*500,k:LV[l].k*(1+.1*(t-1)),par:LV[l].par.map(x=>Math.round(x*Math.min(2.2,1+.1*(t-1))/60)*60)});
-const themeOf=()=>{if(run.home)return{...LV[0],n:'Your harbour'};const b=BI(),t=run.tide||1;if(run.wk)return{...LV[b],n:'Weekly water',goal:5000,k:LV[b].k*.4,par:[900,1320]};return{...LV[b],...(t>1?{...tideOf(b,t),hv:1+.07*(t-1)}:{}),...(tw('rapid')?{hv:1.5+.07*(t-1)}:{})}};
+const themeOf=()=>{if(run.home)return{...LV[0],n:'Your harbour'};const b=BI(),t=run.tide||1;if(run.wk)return{...LV[b],n:'Weekly water',goal:5000,k:LV[b].k*.4,par:[900,1320],...(tw('rapid')?{hv:1.5}:{})};return{...LV[b],...(t>1?{...tideOf(b,t),hv:1+.07*(t-1)}:{}),...(tw('rapid')?{hv:1.5+.07*(t-1)}:{})}};
 // numbers that look random but come out the same for everyone: named by water and by how many have been used
 const LK=()=>run&&run.wk?'w'+run.wk+':':run&&run.tide>1?L+'t'+run.tide+':':''+L;
 function luck(name,pre=LK()){let h=2166136261;for(const c of pre+name)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -977,7 +977,7 @@ function step(dt){time+=dt;uT.value=time;if(run.home)return homeStep(dt);
  for(let i=0;i<fish.length;i++){const q=fish[i];if(q.vy||q.x<-17.8){q.vy-=dt*9||.01;q.y+=q.vy*dt;q.x-=dt*2.2;if(q.y<-13){if(q.k==3||q.tmp){fish.splice(i--,1)}else fish[i]=newFish()}}else{q.x-=q.v*dt;q.z+=Math.sin(time*.8+q.ph)*dt*.25}}
  lt-=dt;if(lt<0&&!fish.some(q=>q.k==3)){lt=rnd(40,60);fish.push({x:34,z:rnd(-23,-12),v:1.9,k:3,s:5,ph:0,y:0,vy:0,c:theme.legc})}
  for(const h of hz){if(theme.hz=='vent'){h.t=(h.t||0)+dt*(theme.hv||1);h.on=h.t>3.8;if(h.t>6.4){h.t=rnd(-.8,.6);h.x=rnd(-10,22);h.z=rnd(-24,-9)}if(h.on&&Math.random()<dt*9&&vis(h.x,h.z))burst(h.x,0,h.z,0xffa05a,2,5)}
-  else if(theme.hz=='shark'){const tx=wet(P)?P.x:h.x-3,tz=wet(P)?P.z:-18+Math.sin(time*.3)*6,d=hyp(tx-h.x,tz-h.z)||1,s=h.cool>0?-2.5:3.5;h.cool=(h.cool||0)-dt;h.dx=((h.dx||0)*.96+(tx-h.x)/d*.04);h.dz=((h.dz||0)*.96+(tz-h.z)/d*.04);h.x+=h.dx*s*dt;h.z=cl(h.z+h.dz*s*dt,-26,-8.5);if(h.x<-14)h.x=-14;if(h.x>40)h.x=40}
+  else if(theme.hz=='shark'){const tx=wet(P)?P.x:h.x-3,tz=wet(P)?P.z:-18+Math.sin(time*.3)*6,d=hyp(tx-h.x,tz-h.z)||1,s=h.cool>0?-2.5:Math.min(5.3,3.5*(theme.hv||1));h.cool=(h.cool||0)-dt;h.dx=((h.dx||0)*.96+(tx-h.x)/d*.04);h.dz=((h.dz||0)*.96+(tz-h.z)/d*.04);h.x+=h.dx*s*dt;h.z=cl(h.z+h.dz*s*dt,-26,-8.5);if(h.x<-14)h.x=-14;if(h.x>40)h.x=40}
   else{h.x-=h.v*dt*(theme.hv||1)*(theme.hz=='whirl'?.55:1);if(theme.hz=='whirl'&&go&&wet(P)){const dx=h.x-P.x,dz=h.z-P.z,d=hyp(dx,dz);if(d<4.6&&d>.2){const q=2.9*(1-d/4.6)*dt,nx=P.x+dx/d*q,nz=P.z+dz/d*q;if(ok(nx,nz)){P.x=nx;P.z=nz}}}h.z=cl(h.z+Math.sin(time*(theme.hz=='jelly'?1.1:.4)+h.ph)*dt*(theme.hz=='jelly'?2.4:.5),-26,-8.5);if(h.x<-18.5){h.x=rnd(34,46);h.z=rnd(-25,-9)}}
   if(go&&wet(P)&&P.hit<=-1.2&&(theme.hz!='vent'||h.on)&&(hyp(h.x-P.x,h.z-P.z)<1.25||P.net.length&&hyp(h.x-ncx(P),h.z-ncz(P))<nr(P)*.75)){P.hit=.6;h.cool=4;snd('hit');shake=.35;dry=0;run.dl=0;const n=pk('float')?0:Math.ceil(P.net.length/3);for(let i=0;i<n;i++){const q=P.net.pop();P.w=Math.max(0,P.w-W[q.k])}if(!P.net.length)P.w=0;burst(P.x+P.dx,0,P.z+P.dz,WH,24,5);if(n)say({log:'Bumped a log!',ice:'Hit the ice!',jelly:'Stung!',shark:'The shark raided your net!',whirl:'Caught in a whirlpool!',vent:'Too hot!'}[theme.hz])}}
  for(const cs of cols)for(const co of cs)for(let r=0;r<co.length;r++){const u=co[r],tx=10.95+r*.93+u.j*(r?1:.3);if(u.x>tx)u.x=Math.max(tx,u.x-dt*4.2)}
@@ -1129,7 +1129,7 @@ $('next').onclick=()=>{if(run.wk)shareTime($('next'));else if(L<9)openWater(L+1)
 $('snd').onclick=()=>{S.mute=S.mute?0:1;save();homeUI()};
 $('gfx').onclick=()=>{trial=null;capped=false;S.gfx=((S.gfx||0)+1)%3;setQ(S.gfx==2?0:3);save();homeUI()};
 $('shareb').onclick=async()=>{const b=$('shareb'),u=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'Full Net',url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=u}};
-const BUILD="20270102-1539";let newer='',looked=0;
+const BUILD="20270102-1632";let newer='',looked=0;
 // ask the site which version is newest; swap to it from the menu, never in the middle of play
 async function lookForUpdate(){if(Date.now()-looked<20000)return;looked=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(/^[0-9]{8}-[0-9]{4}$/.test(v)&&v>BUILD){newer=v;useUpdate()}}catch(e){}}
 async function useUpdate(){if(!newer||playing||!$('pick').hidden||!$('win').hidden)return;if(new URLSearchParams(location.search).get('v')==newer){$('ver').textContent='A new version is being published. Try again in a few minutes.';return}$('ver').textContent='Updating to the new version...';try{save(true);await fetch('./',{cache:'reload'})}catch(e){}location.replace('./?v='+newer)}
